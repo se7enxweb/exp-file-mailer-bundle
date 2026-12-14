@@ -1,0 +1,29 @@
+{% extends '@ExpFileMailer/viewer/layout.html.twig' %}
+{% block body %}
+<h1 class="xfm-title">{{ total }} kept mail{{ total == 1 ? '' : 's' }}</h1>
+<p class="xfm-muted">Directory <code>{{ directory }}</code>{% if total > mails|length %}, newest {{ mails|length }} shown{% endif %}.</p>
+{% if mails is empty %}
+    <p class="xfm-card">No mail has been kept yet.</p>
+{% else %}
+<div class="xfm-card xfm-scroll">
+<table class="xfm-table">
+    <thead>
+        <tr><th>Kept</th><th>Subject</th><th>From</th><th>To</th><th>Cc / Bcc</th><th>Attachments</th><th>Relayed</th></tr>
+    </thead>
+    <tbody>
+    {% for mail in mails %}
+        <tr>
+            <td class="xfm-nowrap">{{ mail.created|default('')|slice(0, 19)|replace({'T': ' '}) }}</td>
+            <td><a href="{{ path('exp_file_mailer_show', {id: mail.id}) }}">{{ mail.subject|default('(no subject)') }}</a></td>
+            <td>{{ mail.from|default([])|join(', ') }}</td>
+            <td>{{ mail.to|default([])|join(', ') }}</td>
+            <td>{{ mail.cc|default([])|length }} / {{ mail.bcc|default([])|length }}</td>
+            <td>{{ mail.attachments|default([])|length }}</td>
+            <td>{% if mail.relayed_to|default([]) is not empty %}<span class="xfm-tag xfm-tag-warn">{{ mail.relayed_to|length }}</span>{% else %}<span class="xfm-tag">held</span>{% endif %}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

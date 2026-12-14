@@ -1,0 +1,37 @@
+{% extends '@ExpFileMailer/viewer/layout.html.twig' %}
+{% block title %}{{ mail.subject|default('(no subject)') }} - Kept mail{% endblock %}
+{% block body %}
+<p><a href="{{ path('exp_file_mailer_index') }}">All kept mail</a></p>
+<h1 class="xfm-title">{{ mail.subject|default('(no subject)') }}</h1>
+<div class="xfm-card">
+<dl class="xfm-meta">
+    <dt>Kept</dt><dd>{{ mail.created|default('') }} <span class="xfm-muted">({{ mail.id }})</span></dd>
+    <dt>From</dt><dd>{{ mail.from|default([])|join(', ') }}</dd>
+    <dt>To</dt><dd>{{ mail.to|default([])|join(', ') }}</dd>
+    {% if mail.cc|default([]) is not empty %}<dt>Cc</dt><dd>{{ mail.cc|join(', ') }}</dd>{% endif %}
+    {% if mail.bcc|default([]) is not empty %}<dt>Bcc</dt><dd>{{ mail.bcc|join(', ') }}</dd>{% endif %}
+    {% if mail.reply_to|default([]) is not empty %}<dt>Reply-To</dt><dd>{{ mail.reply_to|join(', ') }}</dd>{% endif %}
+    <dt>Envelope</dt><dd>{{ mail.envelope_sender|default('') }} &rarr; {{ mail.envelope_recipients|default([])|join(', ') }}</dd>
+    <dt>Delivered</dt><dd>{% if mail.relayed_to|default([]) is not empty %}<span class="xfm-tag xfm-tag-warn">relayed</span> {{ mail.relayed_to|join(', ') }}{% else %}<span class="xfm-tag">held</span> nobody{% endif %}</dd>
+    {% if mail.relay_error|default(null) %}<dt>Relay error</dt><dd class="xfm-error">{{ mail.relay_error }}</dd>{% endif %}
+    <dt>Size</dt><dd>{{ mail.size|default(0) }} bytes, <a href="{{ path('exp_file_mailer_raw', {id: mail.id}) }}">download .eml</a></dd>
+</dl>
+</div>
+{% if mail.attachments|default([]) is not empty %}
+<h2 class="xfm-subtitle">Attachments</h2>
+<ul class="xfm-card xfm-list">
+    {% for attachment in mail.attachments %}
+        <li>{{ attachment.name }} <span class="xfm-muted">{{ attachment.content_type }}, {{ attachment.size }} bytes{{ attachment.inline ? ', inline' : '' }}</span></li>
+    {% endfor %}
+</ul>
+<p class="xfm-muted">Attachments are kept inside the .eml file.</p>
+{% endif %}
+{% if mail.html|default(null) %}
+<h2 class="xfm-subtitle">HTML part</h2>
+<iframe class="xfm-frame" sandbox="" referrerpolicy="no-referrer" src="{{ path('exp_file_mailer_html', {id: mail.id}) }}" title="HTML part"></iframe>
+{% endif %}
+{% if mail.text|default(null) %}
+<h2 class="xfm-subtitle">Text part</h2>
+<pre class="xfm-card xfm-pre">{{ mail.text }}</pre>
+{% endif %}
+{% endblock %}

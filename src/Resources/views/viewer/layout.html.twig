@@ -1,0 +1,20 @@
+{# The read-only mail viewer. No inline styles: everything is in viewer.css. #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}Kept mail{% endblock %}</title>
+    <link rel="stylesheet" href="{{ path('exp_file_mailer_css') }}">
+</head>
+<body class="xfm">
+<header class="xfm-bar">
+    <a class="xfm-brand" href="{{ path('exp_file_mailer_index') }}">Kept mail</a>
+    <span class="xfm-note">Nothing listed here was delivered, except to the relayed recipients shown.</span>
+</header>
+<main class="xfm-main">
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>

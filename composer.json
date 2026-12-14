@@ -1,0 +1,44 @@
+{
+    "name": "se7enxweb/exp-file-mailer-bundle",
+    "description": "A file:// Symfony Mailer transport for Exponential Platform dev and staging sites: every outgoing mail is kept as a complete .eml file (all recipients, Bcc included, attachments kept) instead of reaching real people, with an allow list that relays chosen domains or addresses to a real transport, retention, console commands to list, show and purge stored mail, and an access-controlled read-only viewer.",
+    "type": "symfony-bundle",
+    "version": "1.0.0",
+    "license": "GPL-2.0-or-later",
+    "keywords": ["exponential", "exponential-platform", "symfony-bundle", "symfony-mailer", "mail", "staging", "testing", "eml"],
+    "homepage": "https://github.com/se7enxweb/exp-file-mailer-bundle",
+    "authors": [
+        {
+            "name": "7x",
+            "homepage": "https://se7enx.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/se7enxweb/exp-file-mailer-bundle/issues",
+        "source": "https://github.com/se7enxweb/exp-file-mailer-bundle"
+    },
+    "require": {
+        "php": ">=7.4",
+        "symfony/config": "^5.4 || ^6.4 || ^7.0",
+        "symfony/console": "^5.4 || ^6.4 || ^7.0",
+        "symfony/dependency-injection": "^5.4 || ^6.4 || ^7.0",
+        "symfony/http-foundation": "^5.4 || ^6.4 || ^7.0",
+        "symfony/http-kernel": "^5.4 || ^6.4 || ^7.0",
+        "symfony/mailer": "^5.4 || ^6.4 || ^7.0",
+        "symfony/mime": "^5.4 || ^6.4 || ^7.0",
+        "twig/twig": "^2.13 || ^3.0"
+    },
+    "suggest": {
+        "symfony/security-bundle": "Restrict the mail viewer to a Symfony role",
+        "ibexa/core": "Restrict the mail viewer to an Exponential Platform policy such as setup/administrate"
+    },
+    "autoload": {
+        "psr-4": {
+            "Se7enxweb\\ExpFileMailerBundle\\": "src/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}
