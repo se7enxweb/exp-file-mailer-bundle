@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1
 
 - Updated: a relay that fails after the mail was kept is reported as an `UnrecoverableMessageHandlingException` when Symfony Messenger is installed (a `RuntimeException` otherwise, as before). With async Messenger routing the old plain `RuntimeException` was retried, and every retry kept another `.eml` copy and relayed the mail once more. A synchronous send still reports the error.
 - Added: `tests/run.php` checks that a failing relay keeps the mail once, reports the error and is not retried by Messenger.

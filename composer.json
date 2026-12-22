@@ -2,7 +2,7 @@
     "name": "se7enxweb/exp-file-mailer-bundle",
     "description": "A file:// Symfony Mailer transport for Exponential Platform dev and staging sites: every outgoing mail is kept as a complete .eml file (all recipients, Bcc included, attachments kept) instead of reaching real people, with an allow list that relays chosen domains or addresses to a real transport, retention, console commands to list, show and purge stored mail, and an access-controlled read-only viewer.",
     "type": "symfony-bundle",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "license": "GPL-2.0-or-later",
     "keywords": ["exponential", "exponential-platform", "symfony-bundle", "symfony-mailer", "mail", "staging", "testing", "eml"],
     "homepage": "https://github.com/se7enxweb/exp-file-mailer-bundle",
