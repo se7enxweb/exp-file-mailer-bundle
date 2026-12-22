@@ -173,8 +173,27 @@ class FileTransport extends AbstractTransport
         }
 
         if ($relayError !== null) {
-            throw new \RuntimeException(sprintf('The mail was kept as %s, but the relay failed: %s', $id, $relayError->getMessage()), 0, $relayError);
+            throw $this->relayFailure(sprintf('The mail was kept as %s, but the relay failed: %s', $id, $relayError->getMessage()), $relayError);
         }
+    }
+
+    /**
+     * The exception for a relay that failed after the message was kept.
+     *
+     * The message is already stored at that point, so sending it again would only keep another
+     * copy (and relay it once more). When Symfony Messenger is installed, the exception is
+     * therefore an UnrecoverableMessageHandlingException: a mail sent through an async transport
+     * is not retried, and the failure lands in the failure transport, if one is configured.
+     * Both kinds are RuntimeExceptions, so a synchronous send reports the error as before.
+     */
+    private function relayFailure(string $text, \Throwable $previous): \RuntimeException
+    {
+        $unrecoverable = 'Symfony\\Component\\Messenger\\Exception\\UnrecoverableMessageHandlingException';
+        if (class_exists($unrecoverable)) {
+            return new $unrecoverable($text, 0, $previous);
+        }
+
+        return new \RuntimeException($text, 0, $previous);
     }
 
     public function __toString(): string

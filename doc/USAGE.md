@@ -42,7 +42,10 @@ MAILER_RELAY_DSN="smtp://user:secret@smtp.example.org:587"
 - The relay receives the original message with an envelope that holds only the allowed recipients. A Cc or
   Bcc outside the list stays in the headers but is never delivered.
 - The message is kept either way; the sidecar lists `relayed_to` and `held`. If the relay fails, the mail is
-  still kept and the send reports the error.
+  still kept, the sidecar records `relay_error` and the send reports the error. With Symfony Messenger
+  installed the error is an `UnrecoverableMessageHandlingException`, so a mail sent through an async
+  transport is not retried: a retry would keep a second copy and relay it again. The failed message goes to
+  the failure transport, if one is configured.
 - A relay of `file://` is refused (no loops).
 
 ## Viewer

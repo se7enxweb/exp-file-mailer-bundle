@@ -159,8 +159,52 @@ $relayMeta = (new MailStore($dir . '-relay'))->all();
 check('relayed mail is still kept', count($relayMeta) === 1);
 check('sidecar lists relayed and held', $relayMeta[0]['relayed_to'] === array('dev@example.org', 'qa@team.example.org') && $relayMeta[0]['held'] === array('customer@example.com'));
 
+// --- A failing relay: kept once, reported, and never retried by Messenger
+class FailingTransport implements TransportInterface
+{
+    public $attempts = 0;
+
+    public function send(RawMessage $message, ?Envelope $envelope = null): ?SentMessage
+    {
+        $this->attempts++;
+        throw new \RuntimeException('relay down');
+    }
+
+    public function __toString(): string
+    {
+        return 'failing://';
+    }
+}
+$failingRelay = new FailingTransport();
+$failingStore = new MailStore($dir . '-failing');
+$failing = new FileTransport($failingStore, AllowList::fromString('example.org'), $failingRelay);
+$caught = null;
+try {
+    $failing->send((new Email())->from('site@example.com')->to('dev@example.org')->subject('relay down')->text('x'));
+} catch (\Throwable $e) {
+    $caught = $e;
+}
+check('failing relay: the send reports the error', $caught instanceof \RuntimeException && strpos($caught->getMessage(), 'relay down') !== false);
+check('failing relay: the mail is kept once, with the error', $failingStore->count() === 1 && $failingStore->all()[0]['relay_error'] === 'relay down');
+$unrecoverable = 'Symfony\\Component\\Messenger\\Exception\\UnrecoverableExceptionInterface';
+if (interface_exists($unrecoverable)) {
+    check('failing relay: Messenger does not retry (no second copy, no second relay)', $caught instanceof $unrecoverable);
+    // what Messenger's retry listener looks at: the handler failure wrapping the transport's exception
+    $handlerFailed = 'Symfony\\Component\\Messenger\\Exception\\HandlerFailedException';
+    $envelopeClass = 'Symfony\\Component\\Messenger\\Envelope';
+    if (class_exists($handlerFailed) && class_exists($envelopeClass)) {
+        $wrapped = new $handlerFailed(new $envelopeClass(new \stdClass()), array($caught));
+        $nested = method_exists($wrapped, 'getWrappedExceptions')
+            ? $wrapped->getWrappedExceptions($unrecoverable, true)
+            : $wrapped->getNestedExceptionOfClass($unrecoverable);
+        check('failing relay: the handler failure is unrecoverable for the retry listener', count($nested) === 1);
+    }
+} else {
+    echo "SKIP  failing relay: symfony/messenger is not installed\n";
+}
+
 // clean up the throwaway directories
-foreach (array($dir, $dir . '-relay') as $path) {
+foreach (array($dir, $dir . '-relay', $dir . '-failing') as $path) {
     foreach ((array) glob($path . '/*') as $file) {
         @unlink($file);
     }
